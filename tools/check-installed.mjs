@@ -7,7 +7,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 setTimeout(() => {
   console.error("The app did not answer in time");
   process.exit(1);
-}, 90_000);
+}, 240_000);
 
 let page;
 while (!page) {
@@ -42,6 +42,8 @@ const run = async (expression) => {
 };
 
 await send("Runtime.enable");
+// Build machines have no graphics card, and a small picture keeps the processor free for the rest.
+await send("Emulation.setDeviceMetricsOverride", { width: 480, height: 300, deviceScaleFactor: 1, mobile: false });
 while (!(await run(`!!document.querySelector(".stage.current .scene")`))) await sleep(300);
 // Without a player there is no song, but the Rust side must answer.
 const { playback } = await run(`window.__TAURI_INTERNALS__.invoke("snapshot")`);

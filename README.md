@@ -56,7 +56,7 @@ Get-FileHash .\LyricVisualizer-Setup.exe
 
 - Not every song has synced lyrics on LRCLIB. Without them you see the title and the cover, still moving to the music.
 - Sometimes the lyrics belong to another version of the song. Shift them with `[` and `]`.
-- Some scenes work the graphics card hard. The app lowers their quality if it can't keep up, and stops drawing while its window is minimized or covered.
+- Some scenes work the graphics card hard. The app lowers their quality if it can't keep up, and stops drawing while its window is minimized or covered. Without a graphics card, such as in a virtual machine, it is very slow.
 - It has only been tested on Windows 11.
 
 Found a problem? [Open an issue](https://github.com/Penzslyr/lyric-visualizer/issues) with your player, the song and what you saw.

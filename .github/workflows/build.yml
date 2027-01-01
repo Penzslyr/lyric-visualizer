@@ -93,22 +93,25 @@ jobs:
             if (-not (Test-Path "$dir\$file")) { throw "$file was not installed" }
           }
       - name: Use the app
+        timeout-minutes: 6
         shell: pwsh
         run: |
           # Everything runs elevated here, and then WebView2 takes this setting only from a policy.
           $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item $key -Force | Out-Null
           Set-ItemProperty $key 'lyric-visualizer.exe' '--remote-debugging-port=9333'
-          Start-Process "$env:LOCALAPPDATA\Lyric Visualizer\lyric-visualizer.exe"
+          $app = Start-Process "$env:LOCALAPPDATA\Lyric Visualizer\lyric-visualizer.exe" -PassThru
           node tools/check-installed.mjs shots
+          $result = $LASTEXITCODE
+          # Drawing without a graphics card would slow down the remaining steps.
+          taskkill /T /F /PID $app.Id
+          exit $result
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screenshot, path: shots }
       - name: Uninstall
         shell: pwsh
         run: |
-          Get-Process lyric-visualizer -ErrorAction Ignore | Stop-Process
-          Start-Sleep 3
           $dir = "$env:LOCALAPPDATA\Lyric Visualizer"
           Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
           for ($i = 0; $i -lt 30 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
