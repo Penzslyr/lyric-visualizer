@@ -1,0 +1,50 @@
+[package]
+name = "lyric-visualizer"
+version = "0.5.1"
+description = "Music visualizer with synced lyrics for whatever is playing on Windows"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/Penzslyr/lyric-visualizer"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+rustfft = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+tauri = { version = "2", features = [] }
+ureq = { version = "3", features = ["json"] }
+
+# Kept on the same version Tauri uses, so it is only compiled once.
+[dependencies.windows]
+version = "0.62"
+features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Media_Control",
+  "Storage_Streams",
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Media_Audio",
+  "Win32_Media_KernelStreaming",
+  "Win32_Media_Multimedia",
+  "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+# FFT is far too slow without optimization, even in debug builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
